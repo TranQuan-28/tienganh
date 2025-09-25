@@ -1,0 +1,596 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Luyện Từ Vựng Tiếng Anh - Nâng Cao</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .header {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #1d4ed8;
+            border-bottom: 3px solid #60a5fa;
+        }
+        .word-item:hover {
+            background-color: #e2e8f0;
+        }
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .modal {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="container mx-auto">
+        <div class="card p-6">
+            <header class="header p-6 mb-6 text-center">
+                <h1 class="text-3xl font-bold mb-2">Từ Vựng Tiếng Anh</h1>
+                <p class="text-lg opacity-80">Ôn luyện theo chủ đề</p>
+            </header>
+            
+            <!-- User Info -->
+            <div class="mb-4 text-center">
+                <p>ID người dùng: <span id="userIdDisplay" class="font-mono text-sm break-all">Đang tải...</span></p>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="mb-6 flex flex-col sm:flex-row gap-4">
+                <input type="text" id="searchInput" class="search-input w-full sm:flex-1 p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Tìm kiếm từ vựng...">
+                <select id="topicSelect" class="w-full sm:w-auto p-3 rounded-lg border border-gray-300 bg-white">
+                    <option value="all">Tất cả chủ đề</option>
+                    <option value="Đồ dùng trong nhà">Đồ dùng trong nhà</option>
+                    <option value="Hoạt động thường ngày">Hoạt động thường ngày</option>
+                    <option value="Công việc & Nghề nghiệp">Công việc & Nghề nghiệp</option>
+                    <option value="Trường học & Học tập">Trường học & Học tập</option>
+                    <option value="Giải trí">Giải trí</option>
+                </select>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap text-center mb-6 border-b border-gray-200">
+                <button id="tab1" class="tab-button flex-1 p-3 text-lg font-semibold text-gray-700 hover:bg-gray-100 rounded-t-lg active" onclick="showTab('tab1Content', 'tab1')">Danh sách từ</button>
+                <button id="tab2" class="tab-button flex-1 p-3 text-lg font-semibold text-gray-700 hover:bg-gray-100 rounded-t-lg" onclick="showTab('tab2Content', 'tab2')">Ôn tập</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tab1Content" class="tab-content">
+                <div id="wordList" class="space-y-4">
+                    <!-- Word list will be generated here -->
+                </div>
+            </div>
+
+            <div id="tab2Content" class="tab-content hidden">
+                <div class="text-center p-4 card">
+                    <p class="text-lg text-gray-600 mb-2">Lựa chọn chế độ ôn tập:</p>
+                    <div class="flex flex-wrap justify-center gap-4 mb-6">
+                        <button id="quizBtn" class="px-6 py-3 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600 transition-all">Trắc nghiệm</button>
+                        <button id="listeningQuizBtn" class="px-6 py-3 bg-purple-500 text-white rounded-lg font-semibold hover:bg-purple-600 transition-all">Trắc nghiệm Nghe</button>
+                    </div>
+
+                    <div id="quizContainer">
+                        <p id="quizQuestion" class="text-2xl font-bold text-gray-800 mb-4"></p>
+                        <div id="quizAudio" class="hidden flex justify-center items-center mb-4">
+                            <button id="playAudioBtn" class="p-4 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors">
+                                <i class="fas fa-volume-up text-blue-500 text-2xl"></i>
+                            </button>
+                        </div>
+                        <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Quiz options will be generated here -->
+                        </div>
+                    </div>
+                    <p id="quizResult" class="mt-4 text-xl font-semibold"></p>
+                    <button id="nextBtn" class="mt-6 w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600 transition-all hidden">Tiếp theo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for details -->
+    <div id="wordModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="card p-6 w-full max-w-sm text-center">
+            <h3 id="modalWord" class="text-3xl font-bold mb-2"></h3>
+            <p id="modalPhonetic" class="text-xl text-gray-600 mb-2"></p>
+            <p id="modalMeaning" class="text-lg text-gray-800"></p>
+            <button id="closeModalBtn" class="mt-6 px-4 py-2 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-all">Đóng</button>
+        </div>
+    </div>
+
+    <!-- Toast/Notification message -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-800 text-white py-3 px-6 rounded-full shadow-lg opacity-0 transition-opacity duration-300 hidden">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, collection, query, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables for Firebase and auth.
+        let app, db, auth, userId;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+        const words = {
+            'Đồ dùng trong nhà': [
+                { word: 'chair', phonetic: '/tʃeər/', meaning: 'ghế' },
+                { word: 'table', phonetic: '/ˈteɪbl/', meaning: 'bàn' },
+                { word: 'sofa', phonetic: '/ˈsoʊfə/', meaning: 'ghế sofa' },
+                { word: 'television (TV)', phonetic: '/ˈtelɪvɪʒən/', meaning: 'TV' },
+                { word: 'lamp', phonetic: '/læmp/', meaning: 'đèn' },
+                { word: 'bed', phonetic: '/bed/', meaning: 'giường' },
+                { word: 'closet (wardrobe)', phonetic: '/ˈklɑːzɪt/ (ˈwɔːrdrəʊb)', meaning: 'tủ quần áo' },
+                { word: 'refrigerator (fridge)', phonetic: '/rɪˈfrɪdʒəreɪtər/', meaning: 'tủ lạnh' },
+                { word: 'microwave', phonetic: '/ˈmaɪkrəweɪv/', meaning: 'lò vi sóng' },
+                { word: 'oven', phonetic: '/ˈʌvən/', meaning: 'lò nướng' },
+                { word: 'sink', phonetic: '/sɪŋk/', meaning: 'bồn rửa' },
+                { word: 'toilet', phonetic: '/ˈtɔːɪlət/', meaning: 'bồn cầu' },
+                { word: 'shower', phonetic: '/ˈʃaʊər/', meaning: 'vòi hoa sen' },
+                { word: 'towel', phonetic: '/ˈtaʊəl/', meaning: 'khăn tắm' }
+            ],
+            'Hoạt động thường ngày': [
+                { word: 'get up', phonetic: '/ɡet ʌp/', meaning: 'thức dậy' },
+                { word: 'wake up', phonetic: '/weɪk ʌp/', meaning: 'tỉnh giấc' },
+                { word: 'have breakfast', phonetic: '/hæv ˈbrekfəst/', meaning: 'ăn sáng' },
+                { word: 'go to work/school', phonetic: '/ɡoʊ tə wɜːrk/ /skuːl/', meaning: 'đi làm/đi học' },
+                { word: 'come home', phonetic: '/kʌm hoʊm/', meaning: 'về nhà' },
+                { word: 'have lunch', phonetic: '/hæv lʌntʃ/', meaning: 'ăn trưa' },
+                { word: 'have dinner', phonetic: '/hæv ˈdɪnər/', meaning: 'ăn tối' },
+                { word: 'do housework', phonetic: '/duː ˈhaʊswɜːrk/', meaning: 'làm việc nhà' },
+                { word: 'cook', phonetic: '/kʊk/', meaning: 'nấu ăn' },
+                { word: 'wash the dishes', phonetic: '/wɑːʃ ðə ˈdɪʃɪz/', meaning: 'rửa bát đĩa' },
+                { word: 'do the laundry', phonetic: '/duː ðə ˈlɔːndri/', meaning: 'giặt quần áo' },
+                { word: 'clean the house', phonetic: '/kliːn ðə haʊs/', meaning: 'dọn dẹp nhà cửa' },
+                { word: 'go shopping', phonetic: '/ɡoʊ ˈʃɑːpɪŋ/', meaning: 'đi mua sắm' },
+                { word: 'buy groceries', phonetic: '/baɪ ˈɡroʊsəriz/', meaning: 'mua thực phẩm' },
+                { word: 'exercise', phonetic: '/ˈeksərsaɪz/', meaning: 'tập thể dục' },
+                { word: 'walk the dog', phonetic: '/wɔːk ðə dɔːɡ/', meaning: 'dắt chó đi dạo' },
+                { word: 'take a nap', phonetic: '/teɪk ə næp/', meaning: 'chợp mắt' },
+                { word: 'watch TV', phonetic: '/wɑːtʃ tiːˈviː/', meaning: 'xem TV' },
+                { word: 'listen to music', phonetic: '/ˈlɪsn tuː ˈmjuːzɪk/', meaning: 'nghe nhạc' },
+                { word: 'read a book', phonetic: '/riːd ə bʊk/', meaning: 'đọc sách' },
+                { word: 'go to bed', phonetic: '/ɡoʊ tə bed/', meaning: 'đi ngủ' },
+                { word: 'sleep', phonetic: '/sliːp/', meaning: 'ngủ' },
+                { word: 'phone a friend', phonetic: '/foʊn ə frend/', meaning: 'gọi điện cho bạn bè' },
+                { word: 'surf the internet', phonetic: '/sɜːrf ðə ˈɪntərnet/', meaning: 'lướt mạng' },
+                { word: 'send an email', phonetic: '/send ən ˈiːmeɪl/', meaning: 'gửi email' },
+                { word: 'write a letter', phonetic: '/raɪt ə ˈletər/', meaning: 'viết thư' },
+                { word: 'visit relatives', phonetic: '/ˈvɪzɪt ˈrelətɪvz/', meaning: 'thăm họ hàng' },
+                { word: 'take a taxi/bus', phonetic: '/teɪk ə ˈtæksi/ /bʌs/', meaning: 'đi taxi/xe buýt' },
+                { word: 'drive a car', phonetic: '/draɪv ə kɑːr/', meaning: 'lái xe ô tô' },
+                { word: 'ride a bike', phonetic: '/raɪd ə baɪk/', meaning: 'đi xe đạp' },
+                { word: 'call', phonetic: '/kɔːl/', meaning: 'gọi điện' },
+                { word: 'text', phonetic: '/tekst/', meaning: 'nhắn tin' },
+                { word: 'talk', phonetic: '/tɔːk/', meaning: 'nói chuyện' },
+                { word: 'meet', phonetic: '/miːt/', meaning: 'gặp gỡ' },
+                { word: 'work', phonetic: '/wɜːrk/', meaning: 'làm việc' },
+                { word: 'study', phonetic: '/ˈstʌdi/', meaning: 'học' },
+                { word: 'help', phonetic: '/help/', meaning: 'giúp đỡ' },
+                { word: 'smile', phonetic: '/smaɪl/', meaning: 'mỉm cười' },
+                { word: 'laugh', phonetic: '/læf/', meaning: 'cười lớn' },
+                { word: 'cry', phonetic: '/kraɪ/', meaning: 'khóc' },
+                { word: 'eat', phonetic: '/iːt/', meaning: 'ăn' },
+                { word: 'drink', phonetic: '/drɪŋk/', meaning: 'uống' },
+                { word: 'go out', phonetic: '/ɡoʊ aʊt/', meaning: 'ra ngoài chơi' },
+                { word: 'travel', phonetic: '/ˈtrævl/', meaning: 'du lịch' },
+                { word: 'play sports', phonetic: '/pleɪ spɔːrts/', meaning: 'chơi thể thao' },
+                { word: 'sing', phonetic: '/sɪŋ/', meaning: 'hát' },
+                { word: 'dance', phonetic: '/dæns/', meaning: 'nhảy' },
+                { word: 'paint', phonetic: '/peɪnt/', meaning: 'vẽ tranh' },
+                { word: 'listen to a podcast', phonetic: '/ˈlɪsn tuː ə ˈpɑːdkæst/', meaning: 'nghe podcast' },
+                { word: 'relax', phonetic: '/rɪˈlæks/', meaning: 'thư giãn' }
+            ],
+            'Công việc & Nghề nghiệp': [
+                { word: 'student', phonetic: '/ˈstuːdnt/', meaning: 'học sinh, sinh viên' },
+                { word: 'teacher', phonetic: '/ˈtiːtʃər/', meaning: 'giáo viên' },
+                { word: 'doctor', phonetic: '/ˈdɑːktər/', meaning: 'bác sĩ' },
+                { word: 'nurse', phonetic: '/nɜːrs/', meaning: 'y tá' },
+                { word: 'engineer', phonetic: '/ˌendʒɪˈnɪər/', meaning: 'kỹ sư' },
+                { word: 'police officer', phonetic: '/pəˈliːs ˈɑːfɪsər/', meaning: 'cảnh sát' },
+                { word: 'office worker', phonetic: '/ˈɔːfɪs ˈwɜːrkər/', meaning: 'nhân viên văn phòng' },
+                { word: 'baker', phonetic: '/ˈbeɪkər/', meaning: 'thợ làm bánh' },
+                { word: 'artist', phonetic: '/ˈɑːrtɪst/', meaning: 'họa sĩ' },
+                { word: 'salesperson', phonetic: '/ˈseɪlzpɜːrsn/', meaning: 'nhân viên bán hàng' },
+                { word: 'manager', phonetic: '/ˈmænɪdʒər/', meaning: 'quản lý' },
+                { word: 'team leader', phonetic: '/tiːm ˈliːdər/', meaning: 'trưởng nhóm' },
+                { word: 'colleague', phonetic: '/ˈkɑːliːɡ/', meaning: 'đồng nghiệp' },
+                { word: 'professional', phonetic: '/prəˈfeʃənl/', meaning: 'chuyên nghiệp' },
+                { word: 'productive', phonetic: '/prəˈdʌktɪv/', meaning: 'hiệu quả' },
+                { word: 'client', phonetic: '/ˈklaɪənt/', meaning: 'khách hàng' },
+                { word: 'boss', phonetic: '/bɔːs/', meaning: 'sếp' },
+                { word: 'promotion', phonetic: '/prəˈmoʊʃən/', meaning: 'thăng chức' },
+                { word: 'salary', phonetic: '/ˈsæləri/', meaning: 'lương' },
+                { word: 'work from home', phonetic: '/wɜːrk frəm hoʊm/', meaning: 'làm việc tại nhà' },
+                { word: 'overtime', phonetic: '/ˈoʊvərtaɪm/', meaning: 'làm thêm giờ' },
+                { word: 'presentation', phonetic: '/ˌpriːzenˈteɪʃən/', meaning: 'bài thuyết trình' },
+                { word: 'report', phonetic: '/rɪˈpɔːrt/', meaning: 'báo cáo' },
+                { word: 'meeting', phonetic: '/ˈmiːtɪŋ/', meaning: 'cuộc họp' },
+                { word: 'deadline', phonetic: '/ˈdedlaɪn/', meaning: 'hạn chót' },
+                { word: 'task', phonetic: '/tæsk/', meaning: 'nhiệm vụ' },
+                { word: 'project', phonetic: '/ˈprɑːdʒekt/', meaning: 'dự án' }
+            ],
+            'Trường học & Học tập': [
+                { word: 'school', phonetic: '/skuːl/', meaning: 'trường học' },
+                { word: 'class', phonetic: '/klæs/', meaning: 'lớp học' },
+                { word: 'lesson', phonetic: '/ˈlesn/', meaning: 'bài học' },
+                { word: 'subject', phonetic: '/ˈsʌbdʒekt/', meaning: 'môn học' },
+                { word: 'homework', phonetic: '/ˈhoʊmwɜːrk/', meaning: 'bài tập về nhà' },
+                { word: 'exam', phonetic: '/ɪɡˈzæm/', meaning: 'kỳ thi, bài kiểm tra' },
+                { word: 'book', phonetic: '/bʊk/', meaning: 'sách' },
+                { word: 'pen', phonetic: '/pen/', meaning: 'bút mực' },
+                { word: 'pencil', phonetic: '/ˈpensl/', meaning: 'bút chì' },
+                { word: 'notebook', phonetic: '/ˈnoʊtbʊk/', meaning: 'vở ghi' },
+                { word: 'desk', phonetic: '/desk/', meaning: 'bàn học' },
+                { word: 'classroom', phonetic: '/ˈklæsruːm/', meaning: 'phòng học' },
+                { word: 'library', phonetic: '/ˈlaɪbreri/', meaning: 'thư viện' },
+                { word: 'cafeteria', phonetic: '/ˌkæfəˈtɪəriə/', meaning: 'căng-tin' },
+                { word: 'hall', phonetic: '/hɔːl/', meaning: 'hội trường' },
+                { word: 'gym', phonetic: '/dʒɪm/', meaning: 'phòng tập thể dục' },
+                { word: 'lab (laboratory)', phonetic: '/ˈlæbərəˌtɔːri/', meaning: 'phòng thí nghiệm' },
+                { word: 'office', phonetic: '/ˈɔːfɪs/', meaning: 'văn phòng' },
+                { word: 'principal\'s office', phonetic: '/ˈprɪnsəplz ˈɔːfɪs/', meaning: 'phòng hiệu trưởng' },
+                { word: 'classmate', phonetic: '/ˈklæsmeɪt/', meaning: 'bạn cùng lớp' },
+                { word: 'principal', phonetic: '/ˈprɪnsəpl/', meaning: 'hiệu trưởng' },
+                { word: 'professor', phonetic: '/prəˈfesər/', meaning: 'giáo sư' },
+                { word: 'tutor', phonetic: '/ˈtuːtər/', meaning: 'gia sư' },
+                { word: 'counselor', phonetic: '/ˈkaʊnsələr/', meaning: 'cố vấn, tư vấn viên' },
+                { word: 'math', phonetic: '/mæθ/', meaning: 'toán học' },
+                { word: 'science', phonetic: '/ˈsaɪəns/', meaning: 'khoa học' },
+                { word: 'history', phonetic: '/ˈhɪstri/', meaning: 'lịch sử' },
+                { word: 'literature', phonetic: '/ˈlɪtərətʃər/', meaning: 'văn học' },
+                { word: 'geography', phonetic: '/dʒiˈɑːɡrəfi/', meaning: 'địa lý' },
+                { word: 'art', phonetic: '/ɑːrt/', meaning: 'mỹ thuật' },
+                { word: 'music', phonetic: '/ˈmjuːzɪk/', meaning: 'âm nhạc' },
+                { word: 'physical education (PE)', phonetic: '/ˈfɪzɪkl ˌedʒʊˈkeɪʃən/', meaning: 'giáo dục thể chất' },
+                { word: 'study', phonetic: '/ˈstʌdi/', meaning: 'học, nghiên cứu' },
+                { word: 'learn', phonetic: '/lɜːrn/', meaning: 'học hỏi' },
+                { word: 'teach', phonetic: '/tiːtʃ/', meaning: 'dạy' },
+                { word: 'read', phonetic: '/riːd/', meaning: 'đọc' },
+                { word: 'write', phonetic: '/raɪt/', meaning: 'viết' },
+                { word: 'solve', phonetic: '/sɑːlv/', meaning: 'giải quyết' },
+                { word: 'practice', phonetic: '/ˈpræktɪs/', meaning: 'luyện tập' },
+                { word: 'take notes', phonetic: '/teɪk noʊts/', meaning: 'ghi chép' },
+                { word: 'kindergarten', phonetic: '/ˈkɪndərɡɑːrtn/', meaning: 'trường mầm non' },
+                { word: 'nursery', phonetic: '/ˈnɜːrsəri/', meaning: 'nhà trẻ' },
+                { word: 'primary school', phonetic: '/ˈpraɪmeri skuːl/', meaning: 'trường tiểu học' },
+                { word: 'secondary school', phonetic: '/ˈsekənderi skuːl/', meaning: 'trường cấp 2, 3' },
+                { word: 'high school', phonetic: '/haɪ skuːl/', meaning: 'trường cấp 3' },
+                { word: 'college', phonetic: '/ˈkɑːlɪdʒ/', meaning: 'trường cao đẳng' },
+                { word: 'university', phonetic: '/ˌjuːnɪˈvɜːrsəti/', meaning: 'trường đại học' }
+            ],
+            'Giải trí': [
+                { word: 'hobby', phonetic: '/ˈhɑːbi/', meaning: 'sở thích' },
+                { word: 'free time', phonetic: '/friː taɪm/', meaning: 'thời gian rảnh' },
+                { word: 'play sports', phonetic: '/pleɪ spɔːrts/', meaning: 'chơi thể thao' },
+                { word: 'go to the cinema', phonetic: '/ɡoʊ tə ðə ˈsɪnəmə/', meaning: 'đi xem phim' },
+                { word: 'hang out with friends', phonetic: '/hæŋ aʊt wɪð frendz/', meaning: 'đi chơi với bạn bè' },
+                { word: 'listen to music', phonetic: '/ˈlɪsn tuː ˈmjuːzɪk/', meaning: 'nghe nhạc' },
+                { word: 'read books', phonetic: '/riːd bʊks/', meaning: 'đọc sách' },
+                { word: 'watch movies', phonetic: '/wɑːtʃ ˈmuːviz/', meaning: 'xem phim' },
+                { word: 'go shopping', phonetic: '/ɡoʊ ˈʃɑːpɪŋ/', meaning: 'đi mua sắm' },
+                { word: 'travel', phonetic: '/ˈtrævl/', meaning: 'du lịch' },
+                { word: 'go for a walk', phonetic: '/ɡoʊ fɔːr ə wɔːk/', meaning: 'đi dạo' },
+                { word: 'play video games', phonetic: '/pleɪ ˈvɪdioʊ ɡeɪmz/', meaning: 'chơi trò chơi điện tử' },
+                { word: 'learn a new skill', phonetic: '/lɜːrn ə nuː skɪl/', meaning: 'học một kỹ năng mới' },
+                { word: 'go to the gym', phonetic: '/ɡoʊ tə ðə dʒɪm/', meaning: 'đi tập gym' },
+                { word: 'relax', phonetic: '/rɪˈlæks/', meaning: 'thư giãn' },
+                { word: 'do yoga', phonetic: '/duː ˈjoʊɡə/', meaning: 'tập yoga' },
+                { word: 'meditation', phonetic: '/ˌmedɪˈteɪʃən/', meaning: 'thiền' },
+                { word: 'cooking', phonetic: '/ˈkʊkɪŋ/', meaning: 'nấu ăn' },
+                { word: 'gardening', phonetic: '/ˈɡɑːrdnɪŋ/', meaning: 'làm vườn' },
+                { word: 'photography', phonetic: '/fəˈtɑːɡrəfi/', meaning: 'nhiếp ảnh' }
+            ]
+        };
+
+        const wordListEl = document.getElementById('wordList');
+        const searchInput = document.getElementById('searchInput');
+        const topicSelect = document.getElementById('topicSelect');
+        const modal = document.getElementById('wordModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const quizQuestionEl = document.getElementById('quizQuestion');
+        const quizOptionsEl = document.getElementById('quizOptions');
+        const quizResultEl = document.getElementById('quizResult');
+        const nextBtn = document.getElementById('nextBtn');
+        const quizBtn = document.getElementById('quizBtn');
+        const listeningQuizBtn = document.getElementById('listeningQuizBtn');
+        const quizAudioEl = document.getElementById('quizAudio');
+        const playAudioBtn = document.getElementById('playAudioBtn');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        let allWords = [];
+        for (const topic in words) {
+            allWords = allWords.concat(words[topic].map(w => ({ ...w, topic: topic })));
+        }
+
+        let currentQuizWord = null;
+        let availableQuizWords = [];
+        let quizMode = 'tracNghiem';
+
+        // Firebase Auth and Firestore setup
+        const initFirebase = async () => {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    
+                    if (typeof __initial_auth_token !== 'undefined') {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            userId = user.uid;
+                            userIdDisplay.textContent = userId;
+                        } else {
+                            userId = 'anonymous';
+                            userIdDisplay.textContent = userId;
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+            }
+        };
+
+        const showToast = (message) => {
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        };
+
+        const speakWord = (word) => {
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8;
+            speechSynthesis.speak(utterance);
+        };
+
+        function renderWords(filteredWords) {
+            wordListEl.innerHTML = '';
+            const topics = {};
+            filteredWords.forEach(word => {
+                if (!topics[word.topic]) {
+                    topics[word.topic] = [];
+                }
+                topics[word.topic].push(word);
+            });
+
+            for (const topic in topics) {
+                const topicHeader = document.createElement('div');
+                topicHeader.className = 'text-xl font-bold text-gray-800 mb-2 mt-4';
+                topicHeader.textContent = topic;
+                wordListEl.appendChild(topicHeader);
+
+                topics[topic].forEach(word => {
+                    const wordItem = document.createElement('div');
+                    wordItem.className = 'word-item flex justify-between items-center p-4 bg-white rounded-lg transition-colors border border-gray-200';
+                    wordItem.innerHTML = `
+                        <div class="flex-1">
+                            <p class="font-semibold text-lg">${word.word}</p>
+                            <p class="text-gray-500 text-sm italic">${word.phonetic}</p>
+                        </div>
+                        <p class="text-gray-700 hidden sm:block">${word.meaning}</p>
+                        <button class="ml-4 p-2 bg-blue-100 text-blue-500 rounded-full hover:bg-blue-200 transition-colors" onclick="event.stopPropagation(); speakWord('${word.word}');">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    `;
+                    wordItem.addEventListener('click', () => showModal(word));
+                    wordListEl.appendChild(wordItem);
+                });
+            }
+        }
+
+        function filterWords() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedTopic = topicSelect.value;
+            let filteredWords = allWords;
+
+            if (selectedTopic !== 'all') {
+                filteredWords = filteredWords.filter(word => word.topic === selectedTopic);
+            }
+
+            if (searchTerm) {
+                filteredWords = filteredWords.filter(word => 
+                    word.word.toLowerCase().includes(searchTerm) || 
+                    word.meaning.toLowerCase().includes(searchTerm) ||
+                    word.phonetic.toLowerCase().includes(searchTerm)
+                );
+            }
+            renderWords(filteredWords);
+        }
+
+        function showModal(word) {
+            document.getElementById('modalWord').textContent = word.word;
+            document.getElementById('modalPhonetic').textContent = word.phonetic;
+            document.getElementById('modalMeaning').textContent = word.meaning;
+            modal.classList.remove('hidden');
+        }
+
+        function hideModal() {
+            modal.classList.add('hidden');
+        }
+
+        function showTab(tabContentId, tabButtonId) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(button => button.classList.remove('active'));
+            document.getElementById(tabContentId).classList.remove('hidden');
+            document.getElementById(tabButtonId).classList.add('active');
+
+            if (tabContentId === 'tab2Content') {
+                startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            const selectedTopic = topicSelect.value;
+            availableQuizWords = selectedTopic === 'all' ? [...allWords] : allWords.filter(word => word.topic === selectedTopic);
+            if (availableQuizWords.length < 4) {
+                quizQuestionEl.textContent = 'Không đủ từ vựng để tạo câu hỏi. Vui lòng chọn chủ đề khác hoặc thêm từ.';
+                quizOptionsEl.innerHTML = '';
+                nextBtn.classList.add('hidden');
+                return;
+            }
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            quizResultEl.textContent = '';
+            quizResultEl.style.color = '';
+            nextBtn.classList.add('hidden');
+            quizOptionsEl.innerHTML = '';
+
+            let questionType;
+            if (quizMode === 'tracNghiem') {
+                questionType = Math.random() > 0.5 ? 'meaningToWord' : 'wordToMeaning';
+                quizAudioEl.classList.add('hidden');
+            } else { // listeningQuiz
+                questionType = 'listening';
+                quizAudioEl.classList.remove('hidden');
+            }
+            
+            let options = [];
+            while (options.length < 4) {
+                const randomIndex = Math.floor(Math.random() * availableQuizWords.length);
+                const randomWord = availableQuizWords[randomIndex];
+                // Check if the word is already in the options array
+                if (!options.some(opt => opt.word === randomWord.word)) {
+                    options.push(randomWord);
+                }
+            }
+            
+            currentQuizWord = options[Math.floor(Math.random() * options.length)];
+            
+            if (questionType === 'meaningToWord') {
+                quizQuestionEl.textContent = `Nghĩa của từ nào sau đây là "${currentQuizWord.meaning}"?`;
+                options.forEach(word => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = 'bg-gray-100 p-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors';
+                    optionBtn.textContent = word.word;
+                    optionBtn.onclick = () => checkAnswer(word, currentQuizWord, optionBtn);
+                    quizOptionsEl.appendChild(optionBtn);
+                });
+            } else if (questionType === 'wordToMeaning') {
+                quizQuestionEl.textContent = `Từ "${currentQuizWord.word}" có nghĩa là gì?`;
+                options.forEach(word => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = 'bg-gray-100 p-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors';
+                    optionBtn.textContent = word.meaning;
+                    optionBtn.onclick = () => checkAnswer(word, currentQuizWord, optionBtn);
+                    quizOptionsEl.appendChild(optionBtn);
+                });
+            } else if (questionType === 'listening') {
+                quizQuestionEl.textContent = `Bạn nghe thấy từ gì?`;
+                playAudioBtn.onclick = () => speakWord(currentQuizWord.word);
+                options.forEach(word => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = 'bg-gray-100 p-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors';
+                    optionBtn.textContent = word.word;
+                    optionBtn.onclick = () => checkAnswer(word, currentQuizWord, optionBtn);
+                    quizOptionsEl.appendChild(optionBtn);
+                });
+            }
+        }
+
+        function checkAnswer(selectedWord, correctWord, button) {
+            document.querySelectorAll('#quizOptions button').forEach(btn => btn.disabled = true);
+            
+            let resultText = '';
+            if (selectedWord.word === correctWord.word) {
+                resultText = 'Chính xác! 🎉';
+                quizResultEl.style.color = '#10B981'; // Green
+                button.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                button.classList.add('bg-green-500', 'text-white');
+            } else {
+                resultText = `Sai rồi. Đáp án đúng là "${correctWord.word}".`;
+                quizResultEl.style.color = '#EF4444'; // Red
+                button.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                button.classList.add('bg-red-500', 'text-white');
+
+                // Highlight correct answer
+                document.querySelectorAll('#quizOptions button').forEach(btn => {
+                    if (btn.textContent === correctWord.word || btn.textContent === correctWord.meaning) {
+                        btn.classList.add('bg-green-500', 'text-white');
+                    }
+                });
+            }
+
+            // Bổ sung thêm nghĩa tiếng Việt của từ vào kết quả nếu đang ở chế độ trắc nghiệm nghe
+            if (quizMode === 'listeningQuiz') {
+                resultText += ` (Nghĩa: "${correctWord.meaning}")`;
+            }
+            
+            quizResultEl.textContent = resultText;
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', filterWords);
+        topicSelect.addEventListener('change', () => {
+            filterWords();
+            if (!document.getElementById('tab2Content').classList.contains('hidden')) {
+                startQuiz();
+            }
+        });
+        closeModalBtn.addEventListener('click', hideModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                hideModal();
+            }
+        });
+        nextBtn.addEventListener('click', nextQuestion);
+        quizBtn.addEventListener('click', () => {
+            quizMode = 'tracNghiem';
+            startQuiz();
+        });
+        listeningQuizBtn.addEventListener('click', () => {
+            quizMode = 'listeningQuiz';
+            startQuiz();
+        });
+
+        // Make functions globally available for inline onclick handlers
+        window.showTab = showTab;
+        window.speakWord = speakWord;
+        window.showModal = showModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            renderWords(allWords);
+        });
+    </script>
+</body>
+</html>
